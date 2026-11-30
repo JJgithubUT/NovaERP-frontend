@@ -183,7 +183,9 @@ export function ShellLayout() {
         <ActualizacionPrompt />
         <OfflineBanner />
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-8">
+        {/* `relative`: en escritorio el ModuloLayout se ancla a este <main> con
+            `absolute inset-0` para ocupar exactamente su alto. */}
+        <main className="relative min-h-0 flex-1 overflow-y-auto p-4 md:p-8">
           <Outlet />
         </main>
       </div>

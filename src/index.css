@@ -313,6 +313,19 @@
     color: var(--color-on-action);
   }
 
+  /*
+   * Encabezado fijo. El fondo va en cada <th> (no basta el del <thead>): al
+   * ser sticky, cada celda se pinta sola encima de las filas que pasan debajo.
+   * Solo se nota donde la tabla tiene scroll vertical propio (módulos en
+   * escritorio); en lo demás no cambia nada.
+   */
+  .tabla thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--color-action);
+  }
+
   .tabla th {
     padding: 0.75rem;
     font-size: var(--text-label-caps);
@@ -347,6 +360,46 @@
 
   .tabla .tenue {
     color: var(--color-on-surface-variant);
+  }
+
+  /*
+   * Pantallas de módulo en escritorio: la cabecera y las pestañas quedan fijas
+   * y el scroll vertical lo hace la propia tabla.
+   *
+   * Cadena de alturas: ModuloLayout (alto del <main>) → .modulo-contenido
+   * (flex-1) → raíz de la página (aquí abajo) → .tabla-scroll (encoge y
+   * scrollea). Sin `min-height: 0` en cada eslabón, los hijos flex no encogen
+   * y el contenido se desborda en lugar de scrollear.
+   *
+   * No hay que tocar las páginas: basta con que su raíz sea `flex flex-col`
+   * (como ProductosPage). Si alguna no lo es, simplemente scrollea entera
+   * dentro de la tarjeta, sin romperse.
+   */
+  @media (min-width: 48rem) {
+    .modulo-contenido > * {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    /* `0 1 auto`: encoge si no cabe, pero no crece; una tabla corta no deja
+       un hueco blanco debajo. */
+    .modulo-contenido .tabla-scroll {
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    /* La paginación vive dentro de .tabla-scroll: se pega abajo y a la
+       izquierda para verse siempre, sin scrollear con las filas. */
+    .modulo-contenido .tabla-scroll > :not(table) {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      z-index: 2;
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-outline-variant);
+    }
   }
 }
 

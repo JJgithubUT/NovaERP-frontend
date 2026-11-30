@@ -29,8 +29,18 @@ export function ModuloLayout({ titulo, descripcion, base, pestanas }) {
   const tenantSlug = useTenantSlug();
 
   return (
-    <section className="-m-4 flex flex-col md:-m-8">
-      <div className="sticky top-0 z-20 bg-background px-6 pt-6">
+    /*
+     * Escritorio (md+): el módulo ocupa exactamente el alto del <main>
+     * (`absolute inset-0`) y la cabecera NO se desplaza. Lo único que hace
+     * scroll es la tabla, con su encabezado Guinda fijo (ver `.modulo-contenido`
+     * en index.css).
+     *
+     * Móvil: se conserva el scroll normal de página con la cabecera sticky.
+     * `-top-4` compensa el padding del <main>; con `top-0` quedaba un hueco de
+     * 16px por donde se asomaban las filas encima del título.
+     */
+    <section className="-m-4 flex flex-col md:absolute md:inset-0 md:m-0">
+      <div className="sticky -top-4 z-20 bg-background px-6 pt-6 md:static md:shrink-0">
         <header className="mb-6">
           <h1 className="text-3xl font-bold text-on-surface">{titulo}</h1>
           <p className="text-body-md text-on-surface-variant">{descripcion}</p>
@@ -66,8 +76,8 @@ export function ModuloLayout({ titulo, descripcion, base, pestanas }) {
         <div aria-hidden="true" className="h-4 border-x border-outline-variant bg-surface" />
       </div>
 
-      <div className="px-6 pb-6">
-        <div className="rounded-b-lg border border-t-0 border-outline-variant bg-surface p-6 shadow-sm">
+      <div className="px-6 pb-6 md:flex md:min-h-0 md:flex-1 md:flex-col">
+        <div className="modulo-contenido rounded-b-lg border border-t-0 border-outline-variant bg-surface p-6 shadow-sm md:flex md:min-h-0 md:flex-1 md:flex-col">
           <Outlet />
         </div>
       </div>
