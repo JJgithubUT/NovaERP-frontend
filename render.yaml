@@ -1,0 +1,55 @@
+# Blueprint de Render para el frontend web de NovaERP (React + Vite, PWA).
+#
+# Static Site: Render construye con Node y sirve `dist/` desde su CDN, sin
+# servidor propio. El backend vive en otro servicio (NovaERP-backend/render.yaml).
+#
+# VITE_API_URL se "hornea" en el JS durante el build: si cambia la URL del
+# backend hay que volver a desplegar el frontend (Manual Deploy -> Clear build
+# cache & deploy), no basta con editar la variable.
+
+services:
+  - type: web
+    name: novaerp-frontend
+    runtime: static
+    branch: deploy # Render solo construye lo que llega a esta rama
+    buildCommand: "npm ci && npm run build"
+    staticPublishPath: ./dist
+    pullRequestPreviewsEnabled: false
+    envVars:
+      # Origen del backend SIN /api y sin barra final, p. ej.
+      # https://novaerp-backend.onrender.com  (debe coincidir con el host real
+      # del web service del backend y estar en su ALLOWED_HOSTS).
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      # SPA con createBrowserRouter: /activar, /restablecer, /<slug>/... no
+      # existen como archivos. Render sirve primero los archivos reales de
+      # dist/ (assets, sw.js, manifest) y solo lo demas cae en index.html.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      # El Service Worker y el index nunca deben quedar cacheados por el CDN o
+      # el navegador: si no, la PWA no se entera de que hay version nueva.
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /manifest.webmanifest
+        name: Cache-Control
+        value: no-cache
+      # Los assets de Vite llevan hash en el nombre: se pueden cachear para siempre.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: same-origin
